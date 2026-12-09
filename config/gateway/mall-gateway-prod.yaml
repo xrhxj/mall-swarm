@@ -5,6 +5,10 @@ spring:
       database: 0 # Redis数据库索引（默认为0）
       port: 6379 # Redis服务器连接端口
       password: #不设置密码
+  cloud:
+    sentinel:
+      transport:
+        dashboard: sentinel-dashboard:8858
 logging:
   file:
     path: /var/logs

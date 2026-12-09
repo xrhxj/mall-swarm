@@ -3255,3 +3255,20 @@ INSERT INTO `ums_role_resource_relation` VALUES (247, 1, 31);
 INSERT INTO `ums_role_resource_relation` VALUES (248, 1, 32);
 
 SET FOREIGN_KEY_CHECKS = 1;
+
+-- ----------------------------
+-- Table structure for undo_log (Seata AT 模式分布式事务回滚日志表)
+-- ----------------------------
+DROP TABLE IF EXISTS `undo_log`;
+CREATE TABLE `undo_log`  (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `branch_id` bigint(20) NOT NULL COMMENT '分支事务id',
+  `xid` varchar(100) NOT NULL COMMENT '全局事务id',
+  `context` varchar(128) NOT NULL COMMENT '上下文',
+  `rollback_info` longblob NOT NULL COMMENT '回滚信息',
+  `log_status` int(11) NOT NULL COMMENT '日志状态',
+  `log_created` datetime NOT NULL COMMENT '创建时间',
+  `log_modified` datetime NOT NULL COMMENT '修改时间',
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE KEY `ux_undo_log` (`xid`, `branch_id`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = 'Seata AT 模式回滚日志表' ROW_FORMAT = DYNAMIC;

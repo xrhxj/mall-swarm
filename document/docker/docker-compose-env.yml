@@ -30,15 +30,25 @@ services:
       - /mydata/nginx/log:/var/log/nginx #日志文件挂载
     ports:
       - 80:80
-  rabbitmq:
-    image: rabbitmq:3.9.11-management
-    container_name: rabbitmq
-    volumes:
-      - /mydata/rabbitmq/data:/var/lib/rabbitmq #数据文件挂载
-      - /mydata/rabbitmq/log:/var/log/rabbitmq #日志文件挂载
+  rocketmq-namesrv:
+    image: apache/rocketmq:5.3.1
+    container_name: rocketmq-namesrv
+    command: sh mqnamesrv
     ports:
-      - 5672:5672
-      - 15672:15672
+      - 9876:9876
+  rocketmq-broker:
+    image: apache/rocketmq:5.3.1
+    container_name: rocketmq-broker
+    command: sh mqbroker -n rocketmq-namesrv:9876 -c /home/rocketmq/rocketmq-5.3.1/conf/broker.conf
+    environment:
+      - NAMESRV_ADDR=rocketmq-namesrv:9876
+    volumes:
+      - ./rocketmq/broker.conf:/home/rocketmq/rocketmq-5.3.1/conf/broker.conf
+    depends_on:
+      - rocketmq-namesrv
+    ports:
+      - 10909:10909
+      - 10911:10911
   elasticsearch:
     image: elasticsearch:7.17.3
     container_name: elasticsearch
@@ -88,9 +98,38 @@ services:
     ports:
       - 27017:27017
   nacos-registry:
-    image: nacos/nacos-server:v2.1.0
+    image: nacos/nacos-server:v2.2.3
     container_name: nacos-registry
     environment:
       - "MODE=standalone"
+      - "JAVA_OPT=-XX:-UseContainerSupport"
     ports:
       - 8848:8848
+      - 9848:9848
+      - 9849:9849
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f -s http://localhost:8848/nacos/v1/console/health/readiness || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+  seata-server:
+    image: apache/seata-server:2.5.0
+    container_name: seata-server
+    volumes:
+      - ./seata/application.yml:/seata-server/resources/application.yml
+    depends_on:
+      nacos-registry:
+        condition: service_healthy
+    ports:
+      - 7091:7091
+      - 8091:8091
+  sentinel-dashboard:
+    image: bladex/sentinel-dashboard:1.8.6
+    container_name: sentinel-dashboard
+    environment:
+      - TZ=Asia/Shanghai
+      - AUTH_USERNAME=sentinel
+      - AUTH_PASSWORD=sentinel
+    ports:
+      - 8858:8858

@@ -13,13 +13,16 @@ spring:
       database: 0 # Redis数据库索引（默认为0）
       port: 6379 # Redis服务器连接端口
       password: #不设置密码
-  rabbitmq:
-    host: rabbit
-    port: 5672
-    virtual-host: /mall
-    username: mall
-    password: mall
-    publisher-confirms: true #如果对异步消息需要回调必须设置为true
+  cloud:
+    sentinel:
+      transport:
+        dashboard: sentinel-dashboard:8858
+# RocketMQ 消息队列
+rocketmq:
+  name-server: rocketmq-namesrv:9876
+  producer:
+    group: mall-order-producer
+    send-message-timeout: 3000
 logging:
   file:
     path: /var/logs
@@ -35,4 +38,20 @@ alipay:
   appPrivateKey: your appPrivateKey
   returnUrl: http://192.168.3.101:8060/#/pages/money/paySuccess
   notifyUrl:
+
+# Seata 分布式事务配置（AT 模式，Docker 环境）
+seata:
+  registry:
+    type: nacos
+    nacos:
+      application: seata-server
+      server-addr: nacos-registry:8848
+      group: SEATA_GROUP
+  config:
+    type: file
+  tx-service-group: mall_tx_group
+  service:
+    vgroup-mapping:
+      mall_tx_group: default
+  data-source-proxy-mode: AT
 

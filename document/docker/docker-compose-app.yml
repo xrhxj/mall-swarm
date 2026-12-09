@@ -13,6 +13,7 @@ services:
     external_links:
       - mysql:db #可以用db这个域名访问mysql服务
       - nacos-registry:nacos-registry #可以用nacos-registry这个域名访问nacos服务
+      - sentinel-dashboard:sentinel-dashboard #可以用sentinel-dashboard这个域名访问Sentinel控制台
   mall-search:
     image: mall/mall-search:1.0-SNAPSHOT
     container_name: mall-search
@@ -41,7 +42,9 @@ services:
       - redis:redis #可以用redis这个域名访问redis服务
       - mongo:mongo #可以用mongo这个域名访问mongo服务
       - mysql:db #可以用db这个域名访问mysql服务
-      - rabbitmq:rabbit #可以用rabbit这个域名访问rabbitmq服务
+      - rocketmq-namesrv:rocketmq-namesrv #可以用rocketmq-namesrv这个域名访问RocketMQ服务
+      - seata-server:seata-server #可以用seata-server这个域名访问Seata服务
+      - sentinel-dashboard:sentinel-dashboard #可以用sentinel-dashboard这个域名访问Sentinel控制台
       - nacos-registry:nacos-registry #可以用nacos-registry这个域名访问nacos服务
   mall-auth:
     image: mall/mall-auth:1.0-SNAPSHOT
@@ -68,6 +71,7 @@ services:
     external_links:
       - redis:redis #可以用redis这个域名访问redis服务
       - nacos-registry:nacos-registry #可以用nacos-registry这个域名访问nacos服务
+      - sentinel-dashboard:sentinel-dashboard #可以用sentinel-dashboard这个域名访问Sentinel控制台
   mall-monitor:
     image: mall/mall-monitor:1.0-SNAPSHOT
     container_name: mall-monitor
