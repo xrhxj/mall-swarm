@@ -5,6 +5,12 @@ spring:
     name: mall-portal
   profiles:
     active: dev
+  cloud:
+    sentinel:
+      transport:
+        dashboard: localhost:8858
+        port: 8719
+      eager: true
   mvc:
     pathmatch:
       matching-strategy: ant_path_matcher
@@ -32,12 +38,6 @@ spring:
       port: 6379 # Redis服务器连接端口
       password:  # Redis服务器连接密码（默认为空）
       timeout: 3000ms # 连接超时时间（毫秒）
-  rabbitmq:
-    host: localhost
-    port: 5672
-    virtual-host: /mall
-    username: mall
-    password: mall
 mybatis:
   mapper-locations:
     - classpath:dao/*.xml
@@ -65,10 +65,11 @@ redis:
   expire:
     authCode: 90 # 验证码超期时间
     common: 86400 # 24小时
-rabbitmq:
-  queue:
-    name:
-      cancelOrder: cancelOrderQueue
+rocketmq:
+  name-server: localhost:9876
+  producer:
+    group: mall-order-producer
+    send-message-timeout: 3000
 springdoc:
   swagger-ui:
     # 修改Swagger UI路径
@@ -97,7 +98,7 @@ sa-token:
   # 在多人登录同一账号时，是否共用一个token (为false时每次登录新建一个token)
   is-share: false
   # token风格
-  token-style: uuid
+  token-style: jwt
   # 是否输出操作日志
   is-log: false
   # 是否从cookie中读取token
@@ -110,3 +111,20 @@ sa-token:
   jwt-secret-key: sa-secret-key123
   # 是否打印banner
   is-print: false
+
+# Seata 分布式事务配置（AT 模式）
+# 说明：应用跑在宿主机、Seata Server 跑在 Docker 时，Seata 注册到 Nacos 的是容器内网 IP，
+# 宿主机无法直连。故客户端改为 file 直连（grouplist 指向宿主机映射端口 127.0.0.1:8091），
+# Seata Server 本身仍注册到 Nacos（仅服务端可见）。
+seata:
+  registry:
+    type: file
+  config:
+    type: file
+  tx-service-group: mall_tx_group
+  service:
+    vgroup-mapping:
+      mall_tx_group: default
+    grouplist:
+      default: 127.0.0.1:8091
+  data-source-proxy-mode: AT

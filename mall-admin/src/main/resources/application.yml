@@ -5,6 +5,12 @@ spring:
     name: mall-admin
   profiles:
     active: dev
+  cloud:
+    sentinel:
+      transport:
+        dashboard: localhost:8858
+        port: 8720
+      eager: true
   mvc:
     pathmatch:
       matching-strategy: ant_path_matcher
@@ -102,7 +108,7 @@ sa-token:
   # 在多人登录同一账号时，是否共用一个token (为false时每次登录新建一个token)
   is-share: false
   # token风格
-  token-style: uuid
+  token-style: jwt
   # 是否输出操作日志
   is-log: false
   # 是否从cookie中读取token

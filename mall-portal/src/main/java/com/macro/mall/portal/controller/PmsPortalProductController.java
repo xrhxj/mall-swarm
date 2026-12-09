@@ -1,5 +1,7 @@
 package com.macro.mall.portal.controller;
 
+import com.alibaba.csp.sentinel.annotation.SentinelResource;
+import com.alibaba.csp.sentinel.slots.block.BlockException;
 import com.macro.mall.common.api.CommonPage;
 import com.macro.mall.common.api.CommonResult;
 import com.macro.mall.model.PmsProduct;
@@ -53,10 +55,18 @@ public class PmsPortalProductController {
     }
 
     @Operation(summary = "获取前台商品详情")
+    @SentinelResource(value = "productDetail", blockHandler = "productDetailBlockHandler")
     @RequestMapping(value = "/detail/{id}", method = RequestMethod.GET)
     @ResponseBody
     public CommonResult<PmsPortalProductDetail> detail(@PathVariable Long id) {
         PmsPortalProductDetail productDetail = portalProductService.detail(id);
         return CommonResult.success(productDetail);
+    }
+
+    /**
+     * 商品详情接口触发 Sentinel 限流/熔断时的降级处理
+     */
+    public CommonResult<PmsPortalProductDetail> productDetailBlockHandler(Long id, BlockException ex) {
+        return CommonResult.failed("商品详情访问过于频繁，请稍后再试");
     }
 }
